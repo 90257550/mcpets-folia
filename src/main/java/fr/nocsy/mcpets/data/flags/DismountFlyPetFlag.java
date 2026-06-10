@@ -3,6 +3,7 @@ package fr.nocsy.mcpets.data.flags;
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -10,7 +11,7 @@ import java.util.UUID;
 
 public class DismountFlyPetFlag extends AbstractFlag implements StoppableFlag {
 
-    private int task;
+    private Object task;
 
     public static String NAME = "mcpets-dismount-flying";
 
@@ -33,7 +34,7 @@ public class DismountFlyPetFlag extends AbstractFlag implements StoppableFlag {
             MCPets.getLog().info("Starting flag " + getFlagName() + ".");
         }
 
-        task = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(getMCPetsInstance(), () -> {
+        task = FoliaCompat.runTimer(() -> {
             if (MCPets.getMythicMobs() == null)
                 return;
 
@@ -65,6 +66,6 @@ public class DismountFlyPetFlag extends AbstractFlag implements StoppableFlag {
 
     @Override
     public void stop() {
-        Bukkit.getServer().getScheduler().cancelTask(task);
+        FoliaCompat.cancel(task);
     }
 }

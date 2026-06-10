@@ -2,6 +2,7 @@ package fr.nocsy.mcpets.mythicmobs.mechanics;
 
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
@@ -35,7 +36,7 @@ public class EvolvePetMechanic implements ITargetedEntitySkill {
 
         if (evolution != null && pet != null && pet.getPetStats() != null) {
             // Call the experience gain on sync so it can trigger events
-            Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> pet.getPetStats().getCurrentLevel().evolveTo(pet.getOwner(), forceEvolution, evolution));
+            FoliaCompat.runGlobal(() -> pet.getPetStats().getCurrentLevel().evolveTo(pet.getOwner(), forceEvolution, evolution));
             return SkillResult.SUCCESS;
         }
 

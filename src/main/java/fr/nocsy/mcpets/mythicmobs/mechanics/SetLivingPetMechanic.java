@@ -2,13 +2,13 @@ package fr.nocsy.mcpets.mythicmobs.mechanics;
 
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
 import io.lumine.mythic.api.skills.ITargetedEntitySkill;
 import io.lumine.mythic.api.skills.SkillMetadata;
 import io.lumine.mythic.api.skills.SkillResult;
 import io.lumine.mythic.core.mobs.ActiveMob;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Optional;
 
@@ -34,17 +34,14 @@ public class SetLivingPetMechanic implements ITargetedEntitySkill {
         if (pet == null)
             return SkillResult.CONDITION_FAILED;
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                // Set the active mob
-                Optional<ActiveMob> opt = MCPets.getMythicMobs().getMobManager().getActiveMob(ent.getUniqueId());
-                opt.ifPresent(pet::setActiveMob);
-                // The taming progress should be set at the given value
-                pet.setDefaultTamingValue(tamingProgress);
-                pet.setFollowOwner(followOnTame);
-            }
-        }.runTaskLater(MCPets.getInstance(), 1L);
+        FoliaCompat.runGlobalLater(() -> {
+            // Set the active mob
+            Optional<ActiveMob> opt = MCPets.getMythicMobs().getMobManager().getActiveMob(ent.getUniqueId());
+            opt.ifPresent(pet::setActiveMob);
+            // The taming progress should be set at the given value
+            pet.setDefaultTamingValue(tamingProgress);
+            pet.setFollowOwner(followOnTame);
+        }, 1L);
 
         return SkillResult.SUCCESS;
     }

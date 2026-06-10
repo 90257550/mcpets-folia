@@ -15,6 +15,7 @@ import kr.toxicity.model.api.bukkit.platform.BukkitEntity;
 import kr.toxicity.model.api.event.DismountModelEvent;
 import kr.toxicity.model.api.event.ModelEventListener;
 import kr.toxicity.model.api.event.MountModelEvent;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 
@@ -116,7 +117,7 @@ public class BetterModelListeners {
             return;
         }
 
-        Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> {
+        FoliaCompat.runGlobal(() -> {
             Pet pet = Pet.getFromEntity(mountEntity);
             if (pet != null && pet.isDespawnOnDismount()) {
                 pet.despawn(PetDespawnReason.DISMOUNT);

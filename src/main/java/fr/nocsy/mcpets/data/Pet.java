@@ -17,6 +17,7 @@ import fr.nocsy.mcpets.events.PetSpawnEvent;
 import fr.nocsy.mcpets.events.PetSpawnedEvent;
 import fr.nocsy.mcpets.events.PetTamingEvent;
 import fr.nocsy.mcpets.modeler.bone.AbstractNameTag;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.utils.PathFindingUtils;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.debug.Debugger;
@@ -40,7 +41,6 @@ import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -224,7 +224,7 @@ public class Pet {
     private boolean recurrent_spawn = false;
 
     // AI variable
-    private int task = 0;
+    private Object task;
     private boolean taskRunning = false;
 
     /**
@@ -514,13 +514,10 @@ public class Pet {
                 changeActiveMobTo(activeMob, owner, true, PetDespawnReason.REPLACED);
 
                 // Set the health at the top after taming
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        petStats.refreshMaxHealth();
-                        petStats.setHealth(petStats.getCurrentLevel().getMaxHealth());
-                    }
-                }.runTaskLater(MCPets.getInstance(), 2L);
+                FoliaCompat.runGlobalLater(() -> {
+                    petStats.refreshMaxHealth();
+                    petStats.setHealth(petStats.getCurrentLevel().getMaxHealth());
+                }, 2L);
                 final Skill tamingOverSkillMM = Utils.getSkill(tamingOverSkill);
                 if (tamingOverSkillMM != null) {
                     try {
@@ -612,12 +609,9 @@ public class Pet {
         } else {
             recurrent_spawn = true;
             // LOOP SPAWN issue
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    recurrent_spawn = false;
-                }
-            }.runTaskLater(MCPets.getInstance(), 10L);
+            FoliaCompat.runGlobalLater(() -> {
+                recurrent_spawn = false;
+            }, 10L);
         }
 
         // If we should check the permission
@@ -749,12 +743,9 @@ public class Pet {
                     Debugger.send("§cMythicMob was spawned but MCPets couldn't link it to an active mob. Trying again in 0.5s automatically...");
                     // We remove the entity coz that'll not be done by the despawn since the activeMob is null
                     ent.remove();
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            spawn(loc, bruise);
-                        }
-                    }.runTaskLater(MCPets.getInstance(), 10L);
+                    FoliaCompat.runGlobalLater(() -> {
+                        spawn(loc, bruise);
+                    }, 10L);
                     return MYTHIC_MOB_NULL;
                 }
 
@@ -765,17 +756,14 @@ public class Pet {
                     // It won't be a first spawn anymore
                     firstSpawn = false;
                     // Handles the mount on pet on first spawn
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            final Player p = Bukkit.getPlayer(owner);
-                            if (p != null && autoRide) {
-                                final boolean mounted = setMount(p);
-                                if (!mounted)
-                                    Language.NOT_MOUNTABLE.sendMessage(p);
-                            }
+                    FoliaCompat.runGlobalLater(() -> {
+                        final Player p = Bukkit.getPlayer(owner);
+                        if (p != null && autoRide) {
+                            final boolean mounted = setMount(p);
+                            if (!mounted)
+                                Language.NOT_MOUNTABLE.sendMessage(p);
                         }
-                    }.runTaskLater(MCPets.getInstance(), 5L);
+                    }, 5L);
                 }
 
                 // Call the spawned event
@@ -971,7 +959,7 @@ public class Pet {
     public void stopAI() {
         if (!taskRunning)
             return;
-        Bukkit.getScheduler().cancelTask(task);
+        FoliaCompat.cancel(task);
         taskRunning = false;
     }
 
@@ -983,7 +971,7 @@ public class Pet {
             return;
 
         taskRunning = true;
-        task = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(MCPets.getInstance(), new Runnable() {
+        task = FoliaCompat.runTimer(new Runnable() {
 
             private int teleportTick = 0;
 
@@ -1171,7 +1159,7 @@ public class Pet {
             return;
 
         final UUID ownerUuid = owner;
-        Bukkit.getScheduler().runTaskAsynchronously(MCPets.getInstance(), () -> {
+        FoliaCompat.runAsync(() -> {
             final List<Pet> remaining = Pet.getActivePetsForOwner(ownerUuid);
             if (remaining.isEmpty()) {
                 Databases.clearActivePet(ownerUuid);
@@ -1267,13 +1255,9 @@ public class Pet {
                             .replace("%pet_id%", id)
                             .replace("%pet_name%", icon.getItemMeta().getDisplayName()));
 
-                    new BukkitRunnable() {
-
-                        @Override
-                        public void run() {
-                            setNameTag(currentName, false);
-                        }
-                    }.runTaskLater(MCPets.getInstance(), 10L);
+                    FoliaCompat.runGlobalLater(() -> {
+                        setNameTag(currentName, false);
+                    }, 10L);
 
                     if (save) {
                         final PlayerData pd = PlayerData.get(owner);
@@ -1286,12 +1270,9 @@ public class Pet {
 
                 activeMob.getEntity().getBukkitEntity().setCustomName(currentName);
 
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        setNameTag(currentName, true);
-                    }
-                }.runTaskLater(MCPets.getInstance(), 10L);
+                FoliaCompat.runGlobalLater(() -> {
+                    setNameTag(currentName, true);
+                }, 10L);
 
                 Debugger.send("§7Applying name " + name + " to pet " + id);
                 if (save) {

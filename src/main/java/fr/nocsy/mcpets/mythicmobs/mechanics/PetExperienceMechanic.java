@@ -2,6 +2,7 @@ package fr.nocsy.mcpets.mythicmobs.mechanics;
 
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
 import io.lumine.mythic.api.skills.ITargetedEntitySkill;
@@ -27,7 +28,7 @@ public class PetExperienceMechanic implements ITargetedEntitySkill {
         if (pet != null && pet.getPetStats() != null) {
             // Call the experience gain on sync so it can trigger events
             final double expValue = experience.get(data);
-            Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> pet.getPetStats().addExperience(expValue));
+            FoliaCompat.runGlobal(() -> pet.getPetStats().addExperience(expValue));
             return SkillResult.SUCCESS;
         }
         return SkillResult.CONDITION_FAILED;

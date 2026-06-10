@@ -8,6 +8,7 @@ import fr.nocsy.mcpets.data.inventories.PetInventory;
 import fr.nocsy.mcpets.data.sql.PlayerData;
 import fr.nocsy.mcpets.events.PetLevelUpEvent;
 import fr.nocsy.mcpets.utils.PetAnnouncement;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 import io.lumine.mythic.api.skills.Skill;
@@ -245,7 +246,7 @@ public class PetLevel {
             }
 
             // Once permissions are applied, spawn the evolution on the main thread
-            permFuture.thenRun(() -> Bukkit.getScheduler().runTaskLater(MCPets.getInstance(), () -> {
+            permFuture.thenRun(() -> FoliaCompat.runGlobalLater(() -> {
                 // Make sure the owner is still here
                 final Player o = Bukkit.getPlayer(player);
                 if (o != null) {

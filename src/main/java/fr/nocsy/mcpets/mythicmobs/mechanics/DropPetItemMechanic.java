@@ -1,6 +1,7 @@
 package fr.nocsy.mcpets.mythicmobs.mechanics;
 
 import fr.nocsy.mcpets.MCPets;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.data.config.ItemsListConfig;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
@@ -34,7 +35,7 @@ public class DropPetItemMechanic implements ITargetedEntitySkill {
             Random random = new Random();
             if (random.nextFloat() <= percentage) {
                 // Call the drop on sync so it can trigger events
-                Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> entity.getLocation().getWorld().dropItemNaturally(entity.getLocation(), it));
+                FoliaCompat.runGlobal(() -> entity.getLocation().getWorld().dropItemNaturally(entity.getLocation(), it));
             }
         }
 

@@ -4,6 +4,7 @@ import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.livingpets.PetFoodBuff;
 import fr.nocsy.mcpets.data.livingpets.PetFoodType;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.utils.PetMath;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
@@ -40,7 +41,7 @@ public class PetBuffMechanic implements ITargetedEntitySkill {
             final float powerValue = power.get(data);
             PetFoodType buffType = PetFoodType.get(type);
             PetMath mathOperator = PetMath.get(operator);
-            Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> {
+            FoliaCompat.runGlobal(() -> {
                 PetFoodBuff buff = new PetFoodBuff(pet, buffType, powerValue, mathOperator, durationValue);
                 buff.apply();
             });

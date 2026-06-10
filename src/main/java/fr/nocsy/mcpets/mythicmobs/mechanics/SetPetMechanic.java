@@ -3,6 +3,7 @@ package fr.nocsy.mcpets.mythicmobs.mechanics;
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.PetDespawnReason;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
 import io.lumine.mythic.api.skills.ITargetedEntitySkill;
@@ -11,7 +12,6 @@ import io.lumine.mythic.api.skills.SkillResult;
 import io.lumine.mythic.bukkit.BukkitAdapter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 
 public class SetPetMechanic implements ITargetedEntitySkill {
 
@@ -33,17 +33,14 @@ public class SetPetMechanic implements ITargetedEntitySkill {
             if (pet == null)
                 return SkillResult.CONDITION_FAILED;
 
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    MCPets.getMythicMobs().getMobManager().getActiveMob(data.getCaster().getEntity().getUniqueId())
-                            .ifPresent(activeMob -> pet.changeActiveMobTo(
-                                    activeMob,
-                                    ((Player)player).getUniqueId(),
-                                    followOwner,
-                                    PetDespawnReason.SETPET_REPLACED));
-                }
-            }.runTaskLater(MCPets.getInstance(), 1L);
+            FoliaCompat.runGlobalLater(() -> {
+                MCPets.getMythicMobs().getMobManager().getActiveMob(data.getCaster().getEntity().getUniqueId())
+                        .ifPresent(activeMob -> pet.changeActiveMobTo(
+                                activeMob,
+                                ((Player)player).getUniqueId(),
+                                followOwner,
+                                PetDespawnReason.SETPET_REPLACED));
+            }, 1L);
             return SkillResult.SUCCESS;
         }
         return SkillResult.CONDITION_FAILED;

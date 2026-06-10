@@ -24,6 +24,7 @@ import fr.nocsy.mcpets.modeler.AbstractModeler;
 import fr.nocsy.mcpets.modeler.BetterModelModeler;
 import fr.nocsy.mcpets.modeler.ModelEngineModeler;
 import fr.nocsy.mcpets.mythicmobs.placeholders.PetPlaceholdersManager;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.velocity.VelocitySyncManager;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import lombok.Getter;
@@ -74,11 +75,11 @@ public class MCPets extends JavaPlugin {
         // Run DB initialization asynchronously to avoid freezing the main thread.
         // Tasks that depend on isDatabaseSupport() being correctly set (autosave scheduler,
         // Velocity init) must run AFTER this completes — see scheduleDbDependentTasks().
-        Bukkit.getScheduler().runTaskAsynchronously(instance, () -> {
+        FoliaCompat.runAsync(() -> {
             Databases.init();
             PlayerData.initAll();
             // Hop back to main thread for tasks that must schedule on the main scheduler
-            Bukkit.getScheduler().runTask(instance, MCPets::scheduleDbDependentTasks);
+            FoliaCompat.runGlobal(MCPets::scheduleDbDependentTasks);
         });
 
         for (final EditorItems item : EditorItems.values())

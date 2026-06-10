@@ -10,6 +10,7 @@ import fr.nocsy.mcpets.data.livingpets.PetFood;
 import fr.nocsy.mcpets.data.livingpets.PetFoodType;
 import fr.nocsy.mcpets.data.livingpets.PetStats;
 import fr.nocsy.mcpets.events.*;
+import fr.nocsy.mcpets.utils.FoliaCompat;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 import org.bukkit.Bukkit;
@@ -25,7 +26,6 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 public class LivingPetsListener implements Listener {
 
@@ -191,13 +191,10 @@ public class LivingPetsListener implements Listener {
             return;
 
         PetStats stats = pet.getPetStats();
-        // Must run ASync otherwise it's not updating
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                stats.updateHealth();
-            }
-        }.runTaskLater(MCPets.getInstance(), 1L);
+        // Must run on next tick otherwise it's not updating
+        FoliaCompat.runGlobalLater(() -> {
+            stats.updateHealth();
+        }, 1L);
     }
 
     @EventHandler
