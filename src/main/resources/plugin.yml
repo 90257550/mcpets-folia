@@ -7,6 +7,7 @@ website: 'https://mcpets.gitbook.io/mcpets'
 
 main: fr.nocsy.mcpets.MCPets
 api-version: 1.17
+folia-supported: true
 database: false
 prefix: '${project.name}'
 depend:
