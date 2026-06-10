@@ -75,10 +75,13 @@ public class MCPets extends JavaPlugin {
         // Run DB initialization asynchronously to avoid freezing the main thread.
         // Tasks that depend on isDatabaseSupport() being correctly set (autosave scheduler,
         // Velocity init) must run AFTER this completes — see scheduleDbDependentTasks().
+        // Uses Folia's AsyncScheduler instead of the legacy BukkitScheduler (which throws
+        // UnsupportedOperationException on Folia/Lophine servers).
         FoliaCompat.runAsync(() -> {
             Databases.init();
             PlayerData.initAll();
-            // Hop back to main thread for tasks that must schedule on the main scheduler
+            // Hop back to main thread for tasks that must schedule on the main scheduler.
+            // GlobalRegionScheduler is the Folia-safe equivalent of runTask(plugin, ...).
             FoliaCompat.runGlobal(MCPets::scheduleDbDependentTasks);
         });
 

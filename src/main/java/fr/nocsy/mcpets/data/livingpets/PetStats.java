@@ -442,25 +442,29 @@ public class PetStats {
     }
 
     /**
-     * Save all pet stats asynchronously on a regular time period
+     * Save all pet stats asynchronously on a regular time period.
+     * Uses Folia-compatible schedulers:
+     *   - MySQL  → AsyncScheduler (truly off-thread, safe for DB I/O, time in seconds)
+     *   - YAML   → GlobalRegionScheduler (main-thread equivalent, required by YAML, time in ticks)
      */
     public static void saveStats() {
-        // Get the auto save delay (in seconds) and transform it into ticks
-        long delay = (long)GlobalConfig.getInstance().getAutoSave() * 20;
-        // If the delay is negative, disable the autosave
-        if (delay <= 0)
+        // Get the auto save delay in seconds (config value is already in seconds)
+        long delaySeconds = (long) GlobalConfig.getInstance().getAutoSave();
+        // If the delay is zero or negative, autosave is disabled
+        if (delaySeconds <= 0)
             return;
-        // Runs ASync if it's a SQL, sync if not coz YAML doesn't support ASync
+
         if (GlobalConfig.getInstance().isDatabaseSupport()) {
-            // TODO: For now, we make the AutoSave only saving the connected players for MySQL users
+            // MySQL path: run fully async — Folia's AsyncScheduler accepts seconds
             FoliaCompat.runTimerAsync(() -> {
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     Databases.savePlayerData(p.getUniqueId());
                 }
-            }, delay, delay);
-        }
-        else {
-            FoliaCompat.runTimer(() -> petStatsList.forEach(PetStats::save), delay, delay);
+            }, delaySeconds, delaySeconds);
+        } else {
+            // YAML path: must run on the main thread — use GlobalRegionScheduler (tick-based)
+            long delayTicks = delaySeconds * 20L;
+            FoliaCompat.runTimer(() -> petStatsList.forEach(PetStats::save), delayTicks, delayTicks);
         }
     }
 
